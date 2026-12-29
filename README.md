@@ -4,6 +4,8 @@ Fabric client mod and Paper plugin that let players walk through standalone cand
 
 ## Installation
 
+Download the matching jars from [GitHub Releases](https://github.com/buape/nocc/releases/latest). This project is open source under the [MIT License](LICENSE).
+
 Use the Fabric jar in each client's `mods/` directory (Fabric Loader 0.20.1 or newer) and the matching Paper jar in the server's `plugins/` directory. Restart both. A vanilla client will still predict solid candles.
 
 | Minecraft version | Directory under `build/dist/` |

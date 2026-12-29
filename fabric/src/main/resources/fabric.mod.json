@@ -3,6 +3,12 @@
   "id": "no_candle_collision",
   "version": "${version}",
   "name": "No Candle Collision",
+  "license": "MIT",
+  "authors": ["Buape Studios"],
+  "contact": {
+    "sources": "https://github.com/buape/nocc",
+    "issues": "https://github.com/buape/nocc/issues"
+  },
   "description": "Walk through candles without changing their selection outlines.",
   "environment": "client",
   "mixins": ["no_candle_collision.mixins.json"],

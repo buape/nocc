@@ -26,6 +26,7 @@ subprojects {
         options.encoding = 'UTF-8'
     }
     processResources {
+        from rootProject.file('LICENSE')
         inputs.property 'version', project.version
         inputs.property 'target', target
         filesMatching(['fabric.mod.json', 'plugin.yml']) {
