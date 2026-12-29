@@ -1,0 +1,20 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+    plugins {
+        id 'net.fabricmc.fabric-loom-remap' version '1.19.7'
+        id 'net.fabricmc.fabric-loom' version '1.19.7'
+    }
+}
+
+rootProject.name = 'no-candle-collision'
+def target = providers.gradleProperty('mcVersion').get()
+if (!(target ==~ /1\.21\.[1-9][0-9]*|26\.[1-9][0-9]*(\.[1-9][0-9]*)?/)) {
+    throw new GradleException('Use an exact Minecraft release, e.g. -PmcVersion=1.21.1 or -PmcVersion=26.2')
+}
+include 'fabric', 'paper'
+// The 26.x game jars use Mojang names directly; 1.21.x needs remapping.
+project(':fabric').projectDir = file(target.startsWith('1.21.') ? 'fabric-1.21' : 'fabric-26')

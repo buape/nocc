@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "no_candle_collision",
+  "version": "${version}",
+  "name": "No Candle Collision",
+  "description": "Walk through candles without changing their selection outlines.",
+  "environment": "client",
+  "mixins": ["no_candle_collision.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "${gameRange}"
+  }
+}

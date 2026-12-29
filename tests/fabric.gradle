@@ -1,0 +1,24 @@
+sourceSets.test.java {
+    srcDir rootProject.file('tests')
+    include 'ShapesTest.java', 'FabricSmoke.java'
+}
+sourceSets.test.resources.srcDir rootProject.file('tests/resources')
+
+def probe = tasks.register('smokeJar', Jar) {
+    archiveClassifier = 'smoke'
+    from sourceSets.test.output
+}
+
+tasks.register('fabricSmoke', JavaExec) {
+    group = 'verification'
+    def remap = mcVersion.startsWith('1.21.')
+    def mods = files(remap ? tasks.named('remapSmokeJar') : probe, smokeArtifact)
+    if (testRuntimeVersion == releaseTarget) dependsOn ':distribution'
+    dependsOn mods
+    classpath = configurations.runtimeClasspath
+    mainClass = 'net.fabricmc.loader.impl.launch.knot.KnotClient'
+    doFirst { systemProperty 'fabric.addMods', mods.asPath }
+    systemProperty 'java.awt.headless', 'true'
+    workingDir = layout.buildDirectory.dir('smoke').get().asFile
+    doFirst { workingDir.mkdirs() }
+}

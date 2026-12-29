@@ -1,0 +1,45 @@
+def requested = providers.gradleProperty('mcVersion').get()
+def families = [['1.21.1', '1.21.2'], ['26.1', '26.1.1', '26.1.2']]
+def family = families.find { requested in it } ?: [requested]
+def target = family.first()
+def runtime = providers.gradleProperty('smokeVersion').getOrElse(target)
+if (!(runtime in family)) {
+    throw new GradleException("Cannot test ${target} on ${runtime}")
+}
+def remapped = target.startsWith('1.21.')
+def dist = layout.buildDirectory.dir("dist/${target}")
+
+subprojects {
+    apply plugin: 'java'
+    group = 'com.buape.nocandlecollision'
+    version = '1.0.0'
+    ext.releaseTarget = target
+    ext.testRuntimeVersion = runtime
+    base.archivesName = "no-candle-collision-${project.name}-mc${target}"
+    layout.buildDirectory = project.layout.projectDirectory.dir("build/${runtime}")
+    // Patch smoke runs must load the original distribution, never a recompiled jar.
+    ext.smokeArtifact = dist.map { it.file("${base.archivesName.get()}-${project.version}.jar") }
+    repositories { mavenCentral() }
+    java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+    tasks.withType(JavaCompile).configureEach {
+        options.release = remapped ? 21 : 25
+        options.encoding = 'UTF-8'
+    }
+    processResources {
+        inputs.property 'version', project.version
+        inputs.property 'target', target
+        filesMatching(['fabric.mod.json', 'plugin.yml']) {
+            expand(version: project.version, mcVersion: target,
+                   gameRange: target == '26.1' ? '26.1.x' : target == '1.21.1' ? '>=1.21.1 <=1.21.2' : "=${target}")
+        }
+    }
+}
+
+tasks.register('distribution', Sync) {
+    group = 'build'
+    description = "Collect release jars for Minecraft ${target}."
+    if (runtime != target) throw new GradleException('Build distribution without -PsmokeVersion first')
+    from project(':fabric').tasks.named(remapped ? 'remapJar' : 'jar')
+    from project(':paper').tasks.named('jar')
+    into dist
+}

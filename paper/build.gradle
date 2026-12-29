@@ -1,0 +1,16 @@
+repositories {
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+}
+
+dependencies {
+    // Paper's first published 26.1 API was 26.1.1.
+    def api = releaseTarget == '26.1' ? '26.1.1' : releaseTarget
+    def apiVersion = api.startsWith('1.21.') ? "${api}-R0.1-SNAPSHOT" : "${api}.build.+"
+    compileOnly "io.papermc.paper:paper-api:${apiVersion}"
+}
+
+jar {
+    manifest.attributes('paperweight-mappings-namespace': 'mojang')
+}
+
+apply from: rootProject.file('tests/paper.gradle')

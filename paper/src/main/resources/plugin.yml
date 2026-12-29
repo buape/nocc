@@ -1,0 +1,6 @@
+name: NoCandleCollision
+version: '${version}'
+main: com.buape.nocandlecollision.NoCandleCollision
+api-version: '${mcVersion}'
+load: STARTUP
+description: Removes physical collision from standalone candles in all worlds.

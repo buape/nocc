@@ -1,0 +1,25 @@
+import net.fabricmc.loom.api.mappings.layered.MappingsNamespace
+import net.fabricmc.loom.task.RemapJarTask
+
+plugins { id 'net.fabricmc.fabric-loom-remap' }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${testRuntimeVersion}"
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+}
+
+sourceSets.main.java.srcDir rootProject.file('fabric/src/main/java')
+sourceSets.main.resources.srcDir rootProject.file('fabric/src/main/resources')
+apply from: rootProject.file('tests/fabric.gradle')
+
+// Exercise the published intermediary jar, not just the named development classes.
+tasks.register('remapSmokeJar', RemapJarTask) {
+    inputFile = tasks.named('smokeJar', Jar).flatMap { it.archiveFile }
+    archiveClassifier = 'smoke-intermediary'
+}
+def namedGame = loom.getMinecraftJarsCollection(MappingsNamespace.NAMED)
+def productionGame = loom.getMinecraftJarsCollection(MappingsNamespace.INTERMEDIARY)
+tasks.named('fabricSmoke') {
+    classpath = (configurations.runtimeClasspath - namedGame) + productionGame
+}

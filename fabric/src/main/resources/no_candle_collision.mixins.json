@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.buape.nocandlecollision.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["BlockBehaviourMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

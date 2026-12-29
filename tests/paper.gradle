@@ -1,0 +1,23 @@
+// Point -PpaperDir at an extracted Paperclip installation, not the launcher jar.
+def server = providers.gradleProperty('paperDir').map { dir ->
+    rootProject.fileTree(dir) {
+        include "versions/${testRuntimeVersion}/paper-${testRuntimeVersion}.jar", 'libraries/**/*.jar'
+    }
+}
+def smokeClasspath = files(smokeArtifact, server)
+def compileSmoke = tasks.register('compilePaperSmoke', JavaCompile) {
+    if (testRuntimeVersion == releaseTarget) dependsOn ':distribution'
+    source rootProject.files('tests/ShapesTest.java', 'tests/PaperSmoke.java')
+    classpath = smokeClasspath
+    destinationDirectory = layout.buildDirectory.dir('smoke-classes')
+    options.compilerArgs.add('-proc:none')
+}
+
+tasks.register('paperSmoke', JavaExec) {
+    group = 'verification'
+    classpath = files(compileSmoke, smokeClasspath)
+    mainClass = 'com.buape.nocandlecollision.PaperSmoke'
+    args releaseTarget, testRuntimeVersion
+    workingDir = layout.buildDirectory.dir('smoke').get().asFile
+    doFirst { workingDir.mkdirs() }
+}

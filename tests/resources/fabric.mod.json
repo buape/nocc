@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "candle_smoke",
+  "version": "1.0.0",
+  "entrypoints": {"preLaunch": ["com.buape.nocandlecollision.FabricSmoke"]},
+  "depends": {"no_candle_collision": "*"}
+}

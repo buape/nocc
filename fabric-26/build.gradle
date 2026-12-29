@@ -1,0 +1,10 @@
+plugins { id 'net.fabricmc.fabric-loom' }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${testRuntimeVersion}"
+    implementation 'net.fabricmc:fabric-loader:0.20.1'
+}
+
+sourceSets.main.java.srcDir rootProject.file('fabric/src/main/java')
+sourceSets.main.resources.srcDir rootProject.file('fabric/src/main/resources')
+apply from: rootProject.file('tests/fabric.gradle')
