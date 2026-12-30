@@ -20,6 +20,6 @@ tasks.register('remapSmokeJar', RemapJarTask) {
 }
 def namedGame = loom.getMinecraftJarsCollection(MappingsNamespace.NAMED)
 def productionGame = loom.getMinecraftJarsCollection(MappingsNamespace.INTERMEDIARY)
-tasks.named('fabricSmoke') {
+tasks.withType(JavaExec).matching { it.name in ['fabricSmoke', 'fabricServerSmoke'] }.configureEach {
     classpath = (configurations.runtimeClasspath - namedGame) + productionGame
 }

@@ -19,6 +19,8 @@ subprojects {
     layout.buildDirectory = project.layout.projectDirectory.dir("build/${runtime}")
     // Patch smoke runs must load the original distribution, never a recompiled jar.
     ext.smokeArtifact = dist.map { it.file("${base.archivesName.get()}-${project.version}.jar") }
+    ext.serverName = "no-candle-collision-fabric-server-mc${target}-${project.version}.jar"
+    ext.serverArtifact = dist.map { it.file(serverName) }
     repositories { mavenCentral() }
     java.toolchain.languageVersion = JavaLanguageVersion.of(25)
     tasks.withType(JavaCompile).configureEach {
@@ -36,11 +38,26 @@ subprojects {
     }
 }
 
+// Use the production bytecode (already remapped on 1.21.x). Only the loader
+// environment and the Mixin side change; the client jar stays byte-identical.
+project(':fabric') {
+    tasks.register('serverJar', Zip) {
+        def client = tasks.named(remapped ? 'remapJar' : 'jar')
+        from(client.flatMap { it.archiveFile }.map { zipTree(it) })
+        archiveFileName = serverName
+        destinationDirectory = layout.buildDirectory.dir('libs')
+        filesMatching(['fabric.mod.json', 'no_candle_collision.mixins.json']) {
+            filter { line -> line.replace('"client"', '"server"') }
+        }
+    }
+}
+
 tasks.register('distribution', Sync) {
     group = 'build'
     description = "Collect release jars for Minecraft ${target}."
     if (runtime != target) throw new GradleException('Build distribution without -PsmokeVersion first')
     from project(':fabric').tasks.named(remapped ? 'remapJar' : 'jar')
+    from project(':fabric').tasks.named('serverJar')
     from project(':paper').tasks.named('jar')
     into dist
 }

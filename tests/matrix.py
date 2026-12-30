@@ -72,15 +72,15 @@ def main():
                     gradle(target, 'distribution')
                     built.add(target)
                 folder = papers[v].result()
-                tasks = ['fabricSmoke', f'-PsmokeVersion={v}', '--continue']
+                tasks = ['fabricSmoke', 'fabricServerSmoke', f'-PsmokeVersion={v}', '--continue']
                 if folder:
                     extract(folder, v)
                     tasks.extend(['paperSmoke', f'-PpaperDir={folder}'])
                 gradle(target, *tasks)
                 if folder:
-                    print(f'{v}: PASS Fabric and Paper', flush=True)
+                    print(f'{v}: PASS Fabric client, Fabric server and Paper', flush=True)
                 else:
-                    print(f'{v}: PASS Fabric; Paper not published', flush=True)
+                    print(f'{v}: PASS Fabric client and server; Paper not published', flush=True)
             except Exception as error:
                 print(f'{v}: FAIL {error}', flush=True)
                 failures.append(v)

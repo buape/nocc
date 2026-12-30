@@ -9,16 +9,23 @@ def probe = tasks.register('smokeJar', Jar) {
     from sourceSets.test.output
 }
 
-tasks.register('fabricSmoke', JavaExec) {
-    group = 'verification'
-    def remap = mcVersion.startsWith('1.21.')
-    def mods = files(remap ? tasks.named('remapSmokeJar') : probe, smokeArtifact)
-    if (testRuntimeVersion == releaseTarget) dependsOn ':distribution'
-    dependsOn mods
-    classpath = configurations.runtimeClasspath
-    mainClass = 'net.fabricmc.loader.impl.launch.knot.KnotClient'
-    doFirst { systemProperty 'fabric.addMods', mods.asPath }
-    systemProperty 'java.awt.headless', 'true'
-    workingDir = layout.buildDirectory.dir('smoke').get().asFile
-    doFirst { workingDir.mkdirs() }
+['Client', 'Server'].each { side ->
+    def server = side == 'Server'
+    tasks.register(server ? 'fabricServerSmoke' : 'fabricSmoke', JavaExec) {
+        group = 'verification'
+        def remap = mcVersion.startsWith('1.21.')
+        def mods = files(remap ? tasks.named('remapSmokeJar') : probe, server ? serverArtifact : smokeArtifact)
+        if (testRuntimeVersion == releaseTarget) dependsOn ':distribution'
+        dependsOn mods
+        classpath = configurations.runtimeClasspath
+        mainClass = "net.fabricmc.loader.impl.launch.knot.Knot${side}"
+        systemProperty 'nocc.side', side
+        systemProperty 'java.awt.headless', 'true'
+        workingDir = layout.buildDirectory.dir("smoke-${side}").get().asFile
+        doFirst {
+            workingDir.mkdirs()
+            if (!mods.files.every { it.isFile() }) throw new GradleException('Build distribution first')
+            systemProperty 'fabric.addMods', mods.asPath
+        }
+    }
 }
